@@ -47,8 +47,11 @@ class SaleOrderLine(models.Model):
 
         context = {"default_sale_order_id": order_id}
         if order_id:
-            source_task = self.env["sale.order"].browse(order_id).source_task_id
-            context["default_source_task_id"] = source_task.id
+            order = self.env["sale.order"].browse(order_id)
+            projects = order.project_ids | order.project_id
+            context["default_project_ids"] = [(6, 0, projects.ids)]
+            context["html_note_project_ids"] = projects.ids
+            context["default_source_task_id"] = order.source_task_id.id
         if order_id:
             existing_note = self.env["sale.order.line"].search(
                 [

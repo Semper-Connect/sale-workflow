@@ -59,6 +59,7 @@ class TestHtmlSaleNote(TransactionCase):
         sale_action = order.order_line.action_open_html_note_wizard()
         self.assertEqual(sale_action["res_model"], "html.note.sale.invoice.wizard")
         self.assertEqual(sale_action["context"]["default_sale_order_line_id"], line.id)
+        self.assertIn(project.id, sale_action["context"]["default_project_ids"][0][2])
 
         # html2plaintext preserves emphasis using plain-text markers.
         self.assertEqual(line.name, "*Formatted* note")
@@ -93,6 +94,10 @@ class TestHtmlSaleNote(TransactionCase):
         self.assertEqual(invoice_action["res_model"], "html.note.sale.invoice.wizard")
         self.assertEqual(
             invoice_action["context"]["default_account_move_id"], invoice.id
+        )
+        self.assertIn(
+            project.id,
+            invoice_action["context"]["default_project_ids"][0][2],
         )
 
         invoice_wizard = self.env["html.note.sale.invoice.wizard"].create(
