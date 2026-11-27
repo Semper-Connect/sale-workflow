@@ -7,13 +7,22 @@ class TestHtmlSaleNote(TransactionCase):
     def test_html_note_wizard_copy_sanitization_and_reports(self):
         partner = self.env["res.partner"].create({"name": "HTML note test"})
         order = self.env["sale.order"].create({"partner_id": partner.id})
+        todo = self.env["project.task"].create(
+            {
+                "name": "Formatted note source To-do",
+                "description": "<p><strong>Formatted</strong> note</p>",
+                "user_ids": [Command.link(self.env.user.id)],
+            }
+        )
         wizard = self.env["html.note.sale.invoice.wizard"].create(
             {
                 "sale_order_id": order.id,
-                "note_html": "<p><strong>Formatted</strong> note</p>",
+                "source_task_id": todo.id,
             }
         )
+        wizard._onchange_source_task_id()
         wizard.action_apply()
+        self.assertEqual(order.source_task_id, todo)
         line = order.order_line.filtered(
             lambda item: item.display_type == "line_note" and item.note_html
         )
@@ -40,13 +49,10 @@ class TestHtmlSaleNote(TransactionCase):
         )
         self.assertIn(b"<strong>Formatted</strong>", sale_html)
 
-        invoice = self.env["account.move"].create(
-            {
-                "move_type": "out_invoice",
-                "partner_id": partner.id,
-                "invoice_line_ids": [Command.create(invoice_line_values)],
-            }
-        )
+        invoice_values = order._prepare_invoice()
+        invoice_values["invoice_line_ids"] = [Command.create(invoice_line_values)]
+        invoice = self.env["account.move"].create(invoice_values)
+        self.assertEqual(invoice.source_task_id, todo)
         self.assertIn("<strong>Formatted</strong>", invoice.rich_note_preview)
         invoice_html, _ = self.env["ir.actions.report"]._render_qweb_html(
             "account.account_invoices_without_payment", invoice.ids
@@ -69,6 +75,7 @@ class TestHtmlSaleNote(TransactionCase):
         invoice_wizard = self.env["html.note.sale.invoice.wizard"].create(
             {
                 "account_move_id": invoice.id,
+                "source_task_id": todo.id,
                 "note_html": "<p><em>Invoice-only</em> note</p>",
             }
         )

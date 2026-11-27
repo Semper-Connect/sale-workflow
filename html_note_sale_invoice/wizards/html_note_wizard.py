@@ -21,7 +21,27 @@ class HtmlNoteWizard(models.TransientModel):
             "[('move_id', '=', account_move_id), " "('display_type', '=', 'line_note')]"
         ),
     )
+    current_partner_id = fields.Many2one(
+        "res.partner", default=lambda self: self.env.user.partner_id, readonly=True
+    )
+    source_task_id = fields.Many2one(
+        "project.task",
+        string="Task / To-do source",
+        domain="['|', ('user_ids', 'in', [uid]), "
+        "('message_follower_ids.partner_id', '=', current_partner_id)]",
+        help="Choose a task or To-do assigned to you or followed by you. "
+        "Its description is copied into the formatted note.",
+    )
     note_html = fields.Html(string="Note", sanitize=True)
+
+    @api.model
+    def default_get(self, field_list):
+        values = super().default_get(field_list)
+        source_task_id = values.get("source_task_id")
+        if source_task_id and "note_html" in field_list and not values.get("note_html"):
+            source_task = self.env["project.task"].browse(source_task_id).exists()
+            values["note_html"] = source_task.description if source_task else False
+        return values
 
     @api.model
     def action_open(self):
@@ -41,6 +61,11 @@ class HtmlNoteWizard(models.TransientModel):
             "target": "new",
             "context": context,
         }
+
+    @api.onchange("source_task_id")
+    def _onchange_source_task_id(self):
+        if self.source_task_id and self.source_task_id.description:
+            self.note_html = self.source_task_id.description
 
     @api.onchange("sale_order_line_id")
     def _onchange_sale_order_line_id(self):
@@ -85,6 +110,7 @@ class HtmlNoteWizard(models.TransientModel):
                     raise UserError(
                         _("Only one formatted note is allowed on an order.")
                     )
+                self.sale_order_id.source_task_id = self.source_task_id
                 self.sale_order_line_id.write({"note_html": self.note_html})
             else:
                 existing_note = self.env["sale.order.line"].search(
@@ -95,6 +121,7 @@ class HtmlNoteWizard(models.TransientModel):
                     ],
                     limit=1,
                 )
+                self.sale_order_id.source_task_id = self.source_task_id
                 if existing_note:
                     existing_note.write({"note_html": self.note_html})
                 else:
@@ -122,6 +149,7 @@ class HtmlNoteWizard(models.TransientModel):
                     raise UserError(
                         _("Only one formatted note is allowed on an invoice.")
                     )
+                self.account_move_id.source_task_id = self.source_task_id
                 self.account_move_line_id.write({"note_html": self.note_html})
             else:
                 existing_note = self.env["account.move.line"].search(
@@ -132,6 +160,7 @@ class HtmlNoteWizard(models.TransientModel):
                     ],
                     limit=1,
                 )
+                self.account_move_id.source_task_id = self.source_task_id
                 if existing_note:
                     existing_note.write({"note_html": self.note_html})
                 else:

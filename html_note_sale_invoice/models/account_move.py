@@ -4,6 +4,12 @@ from odoo import api, fields, models
 class AccountMove(models.Model):
     _inherit = "account.move"
 
+    source_task_id = fields.Many2one(
+        "project.task",
+        string="Task / To-do source",
+        ondelete="set null",
+        copy=True,
+    )
     rich_note_preview = fields.Html(
         string="Formatted note preview",
         compute="_compute_rich_note_preview",

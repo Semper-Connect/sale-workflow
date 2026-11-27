@@ -42,12 +42,19 @@
                     string="Aperçu note enrichie"
                     invisible="not rich_note_preview"
                 >
-                    <field
-                        name="rich_note_preview"
-                        widget="html"
-                        readonly="1"
-                        nolabel="1"
-                    />
+                    <group>
+                        <field
+                            name="source_task_id"
+                            string="Tâche / note To-do source"
+                            options="{'no_create': True}"
+                        />
+                        <field
+                            name="rich_note_preview"
+                            widget="html"
+                            readonly="1"
+                            nolabel="1"
+                        />
+                    </group>
                 </page>
             </xpath>
             <xpath

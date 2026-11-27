@@ -11,12 +11,15 @@ Features
 * Adds a separate **Ajouter une note enrichie** control that opens the rich-text
   editor in a dialog. Reopening it edits the existing formatted note rather than
   creating a second one.
-* Shows a rendered HTML preview in a dedicated document-form page.
-* Copies the formatted note from a quotation/order to its generated invoice.
-* Renders formatted content in the standard quotation/order and invoice QWeb
-  reports.
+* Lets the user choose a project task or personal To-do assigned to them or
+  followed by them. Its description is copied into the formatted note and a
+  Many2one relation keeps the source task linked to the order and invoice.
+* Shows the linked source and a rendered HTML preview in a dedicated document
+  form page.
+* Copies the rich note and source relation from the quotation/order to its
+  generated invoice.
 * Keeps the standard plain-text line ``name`` synchronized for integrations.
 
-The rich-text editor requires Odoo's ``web_editor`` addon. Odoo sanitizes HTML;
-unsupported markup, inline styles, and external resources may be removed or
-render differently in PDF.
+The rich-text editor requires Odoo's ``web_editor`` and ``project_todo`` addons.
+Odoo sanitizes HTML; unsupported markup, inline styles, and external resources
+may be removed or render differently in PDF.

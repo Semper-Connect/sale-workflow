@@ -47,6 +47,9 @@ class AccountMoveLine(models.Model):
 
         context = {"default_account_move_id": move_id}
         if move_id:
+            source_task = self.env["account.move"].browse(move_id).source_task_id
+            context["default_source_task_id"] = source_task.id
+        if move_id:
             existing_note = self.env["account.move.line"].search(
                 [
                     ("move_id", "=", move_id),
