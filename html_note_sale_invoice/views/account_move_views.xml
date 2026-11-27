@@ -28,6 +28,7 @@
                             name="source_task_id"
                             string="Tâche / note To-do source"
                             options="{'no_create': True}"
+                            readonly="1"
                         />
                         <field
                             name="rich_note_preview"

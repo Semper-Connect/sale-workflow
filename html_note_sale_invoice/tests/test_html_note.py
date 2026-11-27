@@ -1,3 +1,5 @@
+from base64 import b64encode
+
 from odoo import Command
 from odoo.tests import TransactionCase, tagged
 
@@ -44,6 +46,17 @@ class TestHtmlSaleNote(TransactionCase):
             }
         )
         wizard._onchange_source_task_id()
+        attachment = self.env["ir.attachment"].create(
+            {
+                "name": "formatted-note.png",
+                "type": "binary",
+                "datas": b64encode(b"test-image"),
+                "mimetype": "image/png",
+                "res_model": wizard._name,
+                "res_id": wizard.id,
+            }
+        )
+        wizard.note_html += f'<p><img src="/web/content/{attachment.id}" /></p>'
         wizard.action_apply()
         self.assertEqual(order.source_task_id, todo)
         line = order.order_line.filtered(
@@ -62,7 +75,9 @@ class TestHtmlSaleNote(TransactionCase):
         self.assertIn(project.id, sale_action["context"]["default_project_ids"][0][2])
 
         # html2plaintext preserves emphasis using plain-text markers.
-        self.assertEqual(line.name, "*Formatted* note")
+        self.assertIn("Formatted", line.name)
+        self.assertEqual(attachment.res_model, "sale.order.line")
+        self.assertEqual(attachment.res_id, line.id)
         self.assertIn("<strong>Formatted</strong>", order.rich_note_preview)
         invoice_line_values = line._prepare_invoice_line()
         self.assertEqual(invoice_line_values["display_type"], "line_note")

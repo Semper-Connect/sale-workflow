@@ -79,6 +79,18 @@ class HtmlNoteWizard(models.TransientModel):
         if self.account_move_line_id:
             self.note_html = self.account_move_line_id.note_html
 
+    def _rebind_html_attachments(self, target_line):
+        attachments = (
+            self.env["ir.attachment"]
+            .sudo()
+            .search([("res_model", "=", self._name), ("res_id", "=", self.id)])
+        )
+        if attachments:
+            # These files were uploaded in this wizard for the note being saved.
+            attachments.sudo().write(
+                {"res_model": target_line._name, "res_id": target_line.id}
+            )
+
     def action_apply(self):
         self.ensure_one()
         if is_html_empty(self.note_html):
@@ -91,7 +103,17 @@ class HtmlNoteWizard(models.TransientModel):
             "note_html": self.note_html,
             "name": html2plaintext(self.note_html or "").strip() or " ",
         }
+        target_line = self.env["sale.order.line"]
         if self.sale_order_id:
+            self.sale_order_id.source_task_id = self.source_task_id
+            existing_note = self.env["sale.order.line"].search(
+                [
+                    ("order_id", "=", self.sale_order_id.id),
+                    ("display_type", "=", "line_note"),
+                    ("note_html", "!=", False),
+                ],
+                limit=1,
+            )
             if self.sale_order_line_id:
                 if (
                     self.sale_order_line_id.order_id != self.sale_order_id
@@ -100,37 +122,29 @@ class HtmlNoteWizard(models.TransientModel):
                     raise UserError(
                         _("The selected note does not belong to this order.")
                     )
-                existing_note = self.env["sale.order.line"].search(
-                    [
-                        ("order_id", "=", self.sale_order_id.id),
-                        ("display_type", "=", "line_note"),
-                        ("note_html", "!=", False),
-                    ],
-                    limit=1,
-                )
                 if existing_note and existing_note != self.sale_order_line_id:
                     raise UserError(
                         _("Only one formatted note is allowed on an order.")
                     )
-                self.sale_order_id.source_task_id = self.source_task_id
-                self.sale_order_line_id.write({"note_html": self.note_html})
+                target_line = self.sale_order_line_id
+                target_line.write({"note_html": self.note_html})
+            elif existing_note:
+                target_line = existing_note
+                target_line.write({"note_html": self.note_html})
             else:
-                existing_note = self.env["sale.order.line"].search(
-                    [
-                        ("order_id", "=", self.sale_order_id.id),
-                        ("display_type", "=", "line_note"),
-                        ("note_html", "!=", False),
-                    ],
-                    limit=1,
+                target_line = self.env["sale.order.line"].create(
+                    {"order_id": self.sale_order_id.id, **values}
                 )
-                self.sale_order_id.source_task_id = self.source_task_id
-                if existing_note:
-                    existing_note.write({"note_html": self.note_html})
-                else:
-                    self.env["sale.order.line"].create(
-                        {"order_id": self.sale_order_id.id, **values}
-                    )
         else:
+            self.account_move_id.source_task_id = self.source_task_id
+            existing_note = self.env["account.move.line"].search(
+                [
+                    ("move_id", "=", self.account_move_id.id),
+                    ("display_type", "=", "line_note"),
+                    ("note_html", "!=", False),
+                ],
+                limit=1,
+            )
             if self.account_move_line_id:
                 if (
                     self.account_move_line_id.move_id != self.account_move_id
@@ -139,34 +153,19 @@ class HtmlNoteWizard(models.TransientModel):
                     raise UserError(
                         _("The selected note does not belong to this invoice.")
                     )
-                existing_note = self.env["account.move.line"].search(
-                    [
-                        ("move_id", "=", self.account_move_id.id),
-                        ("display_type", "=", "line_note"),
-                        ("note_html", "!=", False),
-                    ],
-                    limit=1,
-                )
                 if existing_note and existing_note != self.account_move_line_id:
                     raise UserError(
                         _("Only one formatted note is allowed on an invoice.")
                     )
-                self.account_move_id.source_task_id = self.source_task_id
-                self.account_move_line_id.write({"note_html": self.note_html})
+                target_line = self.account_move_line_id
+                target_line.write({"note_html": self.note_html})
+            elif existing_note:
+                target_line = existing_note
+                target_line.write({"note_html": self.note_html})
             else:
-                existing_note = self.env["account.move.line"].search(
-                    [
-                        ("move_id", "=", self.account_move_id.id),
-                        ("display_type", "=", "line_note"),
-                        ("note_html", "!=", False),
-                    ],
-                    limit=1,
+                target_line = self.env["account.move.line"].create(
+                    {"move_id": self.account_move_id.id, **values}
                 )
-                self.account_move_id.source_task_id = self.source_task_id
-                if existing_note:
-                    existing_note.write({"note_html": self.note_html})
-                else:
-                    self.env["account.move.line"].create(
-                        {"move_id": self.account_move_id.id, **values}
-                    )
+
+        self._rebind_html_attachments(target_line)
         return {"type": "ir.actions.act_window_close"}
