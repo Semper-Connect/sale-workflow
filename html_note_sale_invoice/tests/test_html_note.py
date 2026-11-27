@@ -1,5 +1,3 @@
-from base64 import b64encode
-
 from odoo import Command
 from odoo.tests import TransactionCase, tagged
 
@@ -50,7 +48,10 @@ class TestHtmlSaleNote(TransactionCase):
             {
                 "name": "formatted-note.png",
                 "type": "binary",
-                "datas": b64encode(b"test-image"),
+                "datas": (
+                    b"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1Pe"
+                    b"AAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC"
+                ),
                 "mimetype": "image/png",
                 "res_model": wizard._name,
                 "res_id": wizard.id,
@@ -82,11 +83,6 @@ class TestHtmlSaleNote(TransactionCase):
         invoice_line_values = line._prepare_invoice_line()
         self.assertEqual(invoice_line_values["display_type"], "line_note")
         self.assertEqual(invoice_line_values["note_html"], line.note_html)
-
-        portal_view = self.env.ref(
-            "html_note_sale_invoice.sale_order_portal_content_html_note"
-        )
-        self.assertIn("line.note_html", portal_view.arch_db)
 
         portal_view = self.env.ref(
             "html_note_sale_invoice.sale_order_portal_content_html_note"
