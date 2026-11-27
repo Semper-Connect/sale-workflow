@@ -29,7 +29,7 @@ class HtmlNoteWizard(models.TransientModel):
         context.setdefault("dialog_size", "large")
         return {
             "type": "ir.actions.act_window",
-            "name": _("Add a note"),
+            "name": _("Formatted note"),
             "res_model": self._name,
             "view_mode": "form",
             "views": [
@@ -73,11 +73,34 @@ class HtmlNoteWizard(models.TransientModel):
                     raise UserError(
                         _("The selected note does not belong to this order.")
                     )
+                existing_note = self.env["sale.order.line"].search(
+                    [
+                        ("order_id", "=", self.sale_order_id.id),
+                        ("display_type", "=", "line_note"),
+                        ("note_html", "!=", False),
+                    ],
+                    limit=1,
+                )
+                if existing_note and existing_note != self.sale_order_line_id:
+                    raise UserError(
+                        _("Only one formatted note is allowed on an order.")
+                    )
                 self.sale_order_line_id.write({"note_html": self.note_html})
             else:
-                self.env["sale.order.line"].create(
-                    {"order_id": self.sale_order_id.id, **values}
+                existing_note = self.env["sale.order.line"].search(
+                    [
+                        ("order_id", "=", self.sale_order_id.id),
+                        ("display_type", "=", "line_note"),
+                        ("note_html", "!=", False),
+                    ],
+                    limit=1,
                 )
+                if existing_note:
+                    existing_note.write({"note_html": self.note_html})
+                else:
+                    self.env["sale.order.line"].create(
+                        {"order_id": self.sale_order_id.id, **values}
+                    )
         else:
             if self.account_move_line_id:
                 if (
@@ -87,9 +110,32 @@ class HtmlNoteWizard(models.TransientModel):
                     raise UserError(
                         _("The selected note does not belong to this invoice.")
                     )
+                existing_note = self.env["account.move.line"].search(
+                    [
+                        ("move_id", "=", self.account_move_id.id),
+                        ("display_type", "=", "line_note"),
+                        ("note_html", "!=", False),
+                    ],
+                    limit=1,
+                )
+                if existing_note and existing_note != self.account_move_line_id:
+                    raise UserError(
+                        _("Only one formatted note is allowed on an invoice.")
+                    )
                 self.account_move_line_id.write({"note_html": self.note_html})
             else:
-                self.env["account.move.line"].create(
-                    {"move_id": self.account_move_id.id, **values}
+                existing_note = self.env["account.move.line"].search(
+                    [
+                        ("move_id", "=", self.account_move_id.id),
+                        ("display_type", "=", "line_note"),
+                        ("note_html", "!=", False),
+                    ],
+                    limit=1,
                 )
+                if existing_note:
+                    existing_note.write({"note_html": self.note_html})
+                else:
+                    self.env["account.move.line"].create(
+                        {"move_id": self.account_move_id.id, **values}
+                    )
         return {"type": "ir.actions.act_window_close"}

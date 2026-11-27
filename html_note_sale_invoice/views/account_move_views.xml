@@ -7,11 +7,11 @@
         <field name="arch" type="xml">
             <xpath
                 expr="//field[@name='invoice_line_ids']/list/control/create[@name='add_note_control']"
-                position="replace"
+                position="after"
             >
                 <button
                     name="action_open_html_note_wizard"
-                    string="Add a note"
+                    string="Ajouter une note enrichie"
                     type="object"
                     class="btn-link"
                     context="{'order_id': parent.id}"

@@ -14,7 +14,19 @@ class TestHtmlSaleNote(TransactionCase):
             }
         )
         wizard.action_apply()
-        line = order.order_line.filtered(lambda item: item.display_type == "line_note")
+        line = order.order_line.filtered(
+            lambda item: item.display_type == "line_note" and item.note_html
+        )
+        self.env["sale.order.line"].create(
+            {
+                "order_id": order.id,
+                "display_type": "line_note",
+                "name": "A normal plain-text note",
+            }
+        )
+        sale_action = order.order_line.action_open_html_note_wizard()
+        self.assertEqual(sale_action["res_model"], "html.note.sale.invoice.wizard")
+        self.assertEqual(sale_action["context"]["default_sale_order_line_id"], line.id)
 
         # html2plaintext preserves emphasis using plain-text markers.
         self.assertEqual(line.name, "*Formatted* note")
@@ -39,6 +51,19 @@ class TestHtmlSaleNote(TransactionCase):
         )
         self.assertIn(b"<strong>Formatted</strong>", invoice_html)
 
+        self.env["account.move.line"].create(
+            {
+                "move_id": invoice.id,
+                "display_type": "line_note",
+                "name": "A normal plain-text invoice note",
+            }
+        )
+        invoice_action = invoice.invoice_line_ids.action_open_html_note_wizard()
+        self.assertEqual(invoice_action["res_model"], "html.note.sale.invoice.wizard")
+        self.assertEqual(
+            invoice_action["context"]["default_account_move_id"], invoice.id
+        )
+
         invoice_wizard = self.env["html.note.sale.invoice.wizard"].create(
             {
                 "account_move_id": invoice.id,
@@ -50,6 +75,9 @@ class TestHtmlSaleNote(TransactionCase):
             lambda item: item.display_type == "line_note" and item.note_html
         )[-1]
         self.assertIn("Invoice-only", invoice_note.note_html)
+        self.assertEqual(
+            len(invoice.invoice_line_ids.filtered(lambda item: item.note_html)), 1
+        )
 
         edit_sale_wizard = self.env["html.note.sale.invoice.wizard"].create(
             {

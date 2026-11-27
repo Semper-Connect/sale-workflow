@@ -3,7 +3,7 @@
         <field name="name">html.note.sale.invoice.wizard.form</field>
         <field name="model">html.note.sale.invoice.wizard</field>
         <field name="arch" type="xml">
-            <form string="Add a note">
+            <form string="Note enrichie">
                 <sheet>
                     <field name="sale_order_id" invisible="1" />
                     <field name="account_move_id" invisible="1" />
@@ -23,10 +23,10 @@
                     <button
                         name="action_apply"
                         type="object"
-                        string="Save note"
+                        string="Enregistrer"
                         class="btn-primary"
                     />
-                    <button string="Cancel" special="cancel" />
+                    <button string="Annuler" special="cancel" />
                 </footer>
             </form>
         </field>

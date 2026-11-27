@@ -1,20 +1,23 @@
 HTML Notes on Sales and Invoices
 ================================
 
-This addon provides sanitized rich-text content for note lines on quotations,
-sales orders, and customer invoices.
+This addon adds one optional rich-text note per quotation/order and per
+invoice, alongside Odoo's standard plain-text note lines.
 
 Features
 --------
 
-* The standard **Add a note** control opens the rich-text editor in a dialog.
-* Formatted notes are copied from sales order lines to generated invoice lines.
-* Formatted content is rendered in the standard quotation/order and invoice
-  QWeb reports.
-* The dialog can create a new note or update an existing note on the document.
-* The standard plain-text ``name`` remains synchronized for integrations that
-  consume the original note description.
+* Keeps the standard **Add a note** control for ordinary plain-text notes.
+* Adds a separate **Ajouter une note enrichie** control that opens the rich-text
+  editor in a dialog.
+* Reopening the rich-note editor edits the existing formatted note rather than
+  creating a duplicate. A plain note can also be selected and converted to the
+  single formatted note.
+* Copies a quotation's formatted note to its generated invoice.
+* Renders formatted content in the standard quotation/order and invoice QWeb
+  reports.
+* Keeps the standard plain-text ``name`` synchronized for integrations.
 
-Odoo's ``web_editor`` addon is required for the rich-text editor. Odoo sanitizes
-stored HTML; unsupported markup, inline styles, and external resources may be
-removed or render differently in PDF.
+The rich-text editor requires Odoo's ``web_editor`` addon. Odoo sanitizes HTML;
+unsupported markup, inline styles, and external resources may be removed or
+render differently in PDF.

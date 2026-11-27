@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 from odoo.tools import html2plaintext
 
 
@@ -37,16 +38,28 @@ class AccountMoveLine(models.Model):
         return html2plaintext(self.note_html or "").strip()
 
     def action_open_html_note_wizard(self):
-        context = {}
-        if self:
-            self.ensure_one()
-            context.update(
-                default_account_move_id=self.move_id.id,
-                default_account_move_line_id=self.id,
-                default_note_html=self.note_html,
+        move_ids = self.mapped("move_id").ids
+        move_id = self.env.context.get("order_id")
+        if not move_id:
+            if len(move_ids) > 1:
+                raise UserError(_("Select lines from only one invoice."))
+            move_id = move_ids[0] if move_ids else False
+
+        context = {"default_account_move_id": move_id}
+        if move_id:
+            existing_note = self.env["account.move.line"].search(
+                [
+                    ("move_id", "=", move_id),
+                    ("display_type", "=", "line_note"),
+                    ("note_html", "!=", False),
+                ],
+                limit=1,
             )
-        else:
-            context["default_account_move_id"] = self.env.context.get("order_id")
+            if existing_note:
+                context.update(
+                    default_account_move_line_id=existing_note.id,
+                    default_note_html=existing_note.note_html,
+                )
         return (
             self.env["html.note.sale.invoice.wizard"]
             .with_context(**context)

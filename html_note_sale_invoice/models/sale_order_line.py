@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 from odoo.tools import html2plaintext
 
 
@@ -37,16 +38,28 @@ class SaleOrderLine(models.Model):
         return html2plaintext(self.note_html or "").strip()
 
     def action_open_html_note_wizard(self):
-        context = {}
-        if self:
-            self.ensure_one()
-            context.update(
-                default_sale_order_id=self.order_id.id,
-                default_sale_order_line_id=self.id,
-                default_note_html=self.note_html,
+        order_ids = self.mapped("order_id").ids
+        order_id = self.env.context.get("order_id")
+        if not order_id:
+            if len(order_ids) > 1:
+                raise UserError(_("Select notes from only one quotation or order."))
+            order_id = order_ids[0] if order_ids else False
+
+        context = {"default_sale_order_id": order_id}
+        if order_id:
+            existing_note = self.env["sale.order.line"].search(
+                [
+                    ("order_id", "=", order_id),
+                    ("display_type", "=", "line_note"),
+                    ("note_html", "!=", False),
+                ],
+                limit=1,
             )
-        else:
-            context["default_sale_order_id"] = self.env.context.get("order_id")
+            if existing_note:
+                context.update(
+                    default_sale_order_line_id=existing_note.id,
+                    default_note_html=existing_note.note_html,
+                )
         return (
             self.env["html.note.sale.invoice.wizard"]
             .with_context(**context)
