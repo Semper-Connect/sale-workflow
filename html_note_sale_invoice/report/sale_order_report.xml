@@ -1,0 +1,17 @@
+<odoo>
+    <template
+        id="report_saleorder_document_html_note"
+        inherit_id="sale.report_saleorder_document"
+        priority="99"
+    >
+        <xpath
+            expr="//td[@name='td_note_line']/span[@t-field='line.name']"
+            position="replace"
+        >
+            <t t-if="line.note_html">
+                <div t-field="line.note_html" />
+            </t>
+            <span t-else="" t-field="line.name" />
+        </xpath>
+    </template>
+</odoo>
