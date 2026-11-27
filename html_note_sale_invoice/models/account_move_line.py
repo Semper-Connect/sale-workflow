@@ -35,3 +35,20 @@ class AccountMoveLine(models.Model):
     def _get_html_note_plain_name(self):
         self.ensure_one()
         return html2plaintext(self.note_html or "").strip()
+
+    def action_open_html_note_wizard(self):
+        context = {}
+        if self:
+            self.ensure_one()
+            context.update(
+                default_account_move_id=self.move_id.id,
+                default_account_move_line_id=self.id,
+                default_note_html=self.note_html,
+            )
+        else:
+            context["default_account_move_id"] = self.env.context.get("order_id")
+        return (
+            self.env["html.note.sale.invoice.wizard"]
+            .with_context(**context)
+            .action_open()
+        )

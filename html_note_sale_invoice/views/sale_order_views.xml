@@ -3,6 +3,7 @@
         <field name="name">sale.order.form.html.note</field>
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_order_form" />
+        <field name="priority">99</field>
         <field name="arch" type="xml">
             <xpath
                 expr="//field[@name='order_line']/form/field[@name='name']"
@@ -24,24 +25,22 @@
                 />
             </xpath>
             <xpath
-                expr="//field[@name='order_line']/list/field[@name='name']"
-                position="attributes"
+                expr="//field[@name='order_line']/list/control/create[@name='add_note_control']"
+                position="replace"
             >
-                <attribute
-                    name="invisible"
-                >display_type == 'line_note' and note_html</attribute>
+                <button
+                    name="action_open_html_note_wizard"
+                    string="Add a note"
+                    type="object"
+                    class="px-4 btn-link"
+                    context="{'order_id': parent.id}"
+                />
             </xpath>
             <xpath
                 expr="//field[@name='order_line']/list/field[@name='name']"
-                position="after"
+                position="attributes"
             >
-                <field
-                    name="note_html"
-                    widget="html"
-                    string="Note (HTML)"
-                    optional="show"
-                    invisible="display_type != 'line_note'"
-                />
+                <attribute name="invisible">False</attribute>
             </xpath>
         </field>
     </record>

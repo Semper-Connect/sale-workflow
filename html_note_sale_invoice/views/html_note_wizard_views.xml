@@ -1,0 +1,34 @@
+<odoo>
+    <record id="html_note_wizard_form" model="ir.ui.view">
+        <field name="name">html.note.sale.invoice.wizard.form</field>
+        <field name="model">html.note.sale.invoice.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Add a note">
+                <sheet>
+                    <field name="sale_order_id" invisible="1" />
+                    <field name="account_move_id" invisible="1" />
+                    <field
+                        name="sale_order_line_id"
+                        invisible="not sale_order_id"
+                        options="{'no_create': True}"
+                    />
+                    <field
+                        name="account_move_line_id"
+                        invisible="not account_move_id"
+                        options="{'no_create': True}"
+                    />
+                    <field name="note_html" widget="html" nolabel="1" />
+                </sheet>
+                <footer>
+                    <button
+                        name="action_apply"
+                        type="object"
+                        string="Save note"
+                        class="btn-primary"
+                    />
+                    <button string="Cancel" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

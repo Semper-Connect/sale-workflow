@@ -36,6 +36,23 @@ class SaleOrderLine(models.Model):
         self.ensure_one()
         return html2plaintext(self.note_html or "").strip()
 
+    def action_open_html_note_wizard(self):
+        context = {}
+        if self:
+            self.ensure_one()
+            context.update(
+                default_sale_order_id=self.order_id.id,
+                default_sale_order_line_id=self.id,
+                default_note_html=self.note_html,
+            )
+        else:
+            context["default_sale_order_id"] = self.env.context.get("order_id")
+        return (
+            self.env["html.note.sale.invoice.wizard"]
+            .with_context(**context)
+            .action_open()
+        )
+
     def _prepare_invoice_line(self, **optional_values):
         values = super()._prepare_invoice_line(**optional_values)
         if self.display_type == "line_note" and self.note_html:
