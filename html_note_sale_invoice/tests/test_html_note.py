@@ -68,6 +68,16 @@ class TestHtmlSaleNote(TransactionCase):
         self.assertEqual(invoice_line_values["display_type"], "line_note")
         self.assertEqual(invoice_line_values["note_html"], line.note_html)
 
+        portal_view = self.env.ref(
+            "html_note_sale_invoice.sale_order_portal_content_html_note"
+        )
+        self.assertIn("line.note_html", portal_view.arch_db)
+
+        portal_view = self.env.ref(
+            "html_note_sale_invoice.sale_order_portal_content_html_note"
+        )
+        self.assertIn("line.note_html", portal_view.arch_db)
+
         sale_html, _ = self.env["ir.actions.report"]._render_qweb_html(
             "sale.action_report_saleorder", order.ids
         )
