@@ -24,10 +24,12 @@ class HtmlNoteWizard(models.TransientModel):
     current_partner_id = fields.Many2one(
         "res.partner", default=lambda self: self.env.user.partner_id, readonly=True
     )
+    project_ids = fields.Many2many("project.project")
     source_task_id = fields.Many2one(
         "project.task",
         string="Task / To-do source",
-        domain="['|', ('user_ids', 'in', [uid]), "
+        domain="['|', ('project_id', 'in', project_ids), '|', "
+        "('user_ids', 'in', [uid]), "
         "('message_follower_ids.partner_id', '=', current_partner_id)]",
         help="Choose a task or To-do assigned to you or followed by you. "
         "Its description is copied into the formatted note.",

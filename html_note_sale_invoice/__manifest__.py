@@ -10,7 +10,7 @@
     "license": "AGPL-3",
     "installable": True,
     "application": False,
-    "depends": ["sale", "account", "web_editor", "project_todo"],
+    "depends": ["sale", "account", "web_editor", "project_todo", "sale_project"],
     "data": [
         "security/ir.model.access.csv",
         "views/html_note_wizard_views.xml",

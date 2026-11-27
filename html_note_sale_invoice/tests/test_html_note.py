@@ -14,9 +14,32 @@ class TestHtmlSaleNote(TransactionCase):
                 "user_ids": [Command.link(self.env.user.id)],
             }
         )
+        project = self.env["project.project"].create(
+            {"name": "Formatted note project", "allow_billable": True}
+        )
+        order.project_id = project
+        project_task = self.env["project.task"].create(
+            {
+                "name": "Project task source",
+                "project_id": project.id,
+                "user_ids": [Command.link(self.env.user.id)],
+            }
+        )
+        task_results = (
+            self.env["project.task"]
+            .with_context(html_note_project_ids=[project.id])
+            .name_search(
+                "",
+                args=[("id", "in", [todo.id, project_task.id])],
+                limit=10,
+            )
+        )
+        self.assertEqual(task_results[0][0], project_task.id)
+
         wizard = self.env["html.note.sale.invoice.wizard"].create(
             {
                 "sale_order_id": order.id,
+                "project_ids": [(6, 0, [project.id])],
                 "source_task_id": todo.id,
             }
         )
