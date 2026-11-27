@@ -5,64 +5,21 @@
         <field name="inherit_id" ref="sale.view_order_form" />
         <field name="priority">99</field>
         <field name="arch" type="xml">
-            <xpath
-                expr="//field[@name='order_line']/form/field[@name='name']"
-                position="attributes"
-            >
-                <attribute
-                    name="invisible"
-                >display_type == 'line_note' and note_html</attribute>
-            </xpath>
-            <xpath
-                expr="//field[@name='order_line']/form/field[@name='name']"
-                position="after"
-            >
-                <field
-                    name="note_html"
-                    widget="html"
-                    nolabel="1"
-                    invisible="display_type != 'line_note'"
-                />
-            </xpath>
-            <xpath
-                expr="//field[@name='order_line']/list/control/create[@name='add_note_control']"
-                position="after"
-            >
-                <button
-                    name="action_open_html_note_wizard"
-                    string="Ajouter une note enrichie"
-                    type="object"
-                    class="px-4 btn-link"
-                    context="{'order_id': parent.id}"
-                />
-            </xpath>
             <xpath expr="//notebook" position="inside">
-                <page
-                    name="formatted_note_preview"
-                    string="Aperçu note enrichie"
-                    invisible="not rich_note_preview"
-                >
+                <page name="formatted_note" string="Note enrichie">
+                    <field name="source_project_ids" invisible="1" />
+                    <field name="current_partner_id" invisible="1" />
                     <group>
                         <field
                             name="source_task_id"
                             string="Tâche / note To-do source"
+                            domain="['|', ('project_id', 'in', source_project_ids), '|', ('user_ids', 'in', [uid]), ('message_follower_ids.partner_id', '=', current_partner_id)]"
+                            context="{'html_note_project_ids': source_project_ids}"
                             options="{'no_create': True}"
-                            readonly="1"
-                        />
-                        <field
-                            name="rich_note_preview"
-                            widget="html"
-                            readonly="1"
-                            nolabel="1"
                         />
                     </group>
+                    <field name="rich_note_html" widget="html" nolabel="1" />
                 </page>
-            </xpath>
-            <xpath
-                expr="//field[@name='order_line']/list/field[@name='name']"
-                position="attributes"
-            >
-                <attribute name="invisible">False</attribute>
             </xpath>
         </field>
     </record>
