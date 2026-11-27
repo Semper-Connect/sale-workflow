@@ -9,12 +9,12 @@
                     <field name="account_move_id" invisible="1" />
                     <field
                         name="sale_order_line_id"
-                        invisible="not sale_order_id"
+                        invisible="1"
                         options="{'no_create': True}"
                     />
                     <field
                         name="account_move_line_id"
-                        invisible="not account_move_id"
+                        invisible="1"
                         options="{'no_create': True}"
                     />
                     <field name="note_html" widget="html" nolabel="1" />

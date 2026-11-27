@@ -30,6 +30,7 @@ class TestHtmlSaleNote(TransactionCase):
 
         # html2plaintext preserves emphasis using plain-text markers.
         self.assertEqual(line.name, "*Formatted* note")
+        self.assertIn("<strong>Formatted</strong>", order.rich_note_preview)
         invoice_line_values = line._prepare_invoice_line()
         self.assertEqual(invoice_line_values["display_type"], "line_note")
         self.assertEqual(invoice_line_values["note_html"], line.note_html)
@@ -46,6 +47,7 @@ class TestHtmlSaleNote(TransactionCase):
                 "invoice_line_ids": [Command.create(invoice_line_values)],
             }
         )
+        self.assertIn("<strong>Formatted</strong>", invoice.rich_note_preview)
         invoice_html, _ = self.env["ir.actions.report"]._render_qweb_html(
             "account.account_invoices_without_payment", invoice.ids
         )
@@ -75,6 +77,7 @@ class TestHtmlSaleNote(TransactionCase):
             lambda item: item.display_type == "line_note" and item.note_html
         )[-1]
         self.assertIn("Invoice-only", invoice_note.note_html)
+        self.assertIn("Invoice-only", invoice.rich_note_preview)
         self.assertEqual(
             len(invoice.invoice_line_ids.filtered(lambda item: item.note_html)), 1
         )
@@ -89,3 +92,4 @@ class TestHtmlSaleNote(TransactionCase):
         edit_sale_wizard.action_apply()
         self.assertNotIn("<script", line.note_html.lower())
         self.assertEqual(line.name, "Safe content")
+        self.assertIn("Safe content", order.rich_note_preview)

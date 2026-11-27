@@ -36,6 +36,20 @@
                     context="{'order_id': parent.id}"
                 />
             </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page
+                    name="formatted_note_preview"
+                    string="Aperçu note enrichie"
+                    invisible="not rich_note_preview"
+                >
+                    <field
+                        name="rich_note_preview"
+                        widget="html"
+                        readonly="1"
+                        nolabel="1"
+                    />
+                </page>
+            </xpath>
             <xpath
                 expr="//field[@name='order_line']/list/field[@name='name']"
                 position="attributes"

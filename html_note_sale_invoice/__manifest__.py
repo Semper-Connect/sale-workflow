@@ -3,7 +3,7 @@
 {
     "name": "HTML Notes on Sales and Invoices",
     "summary": "Rich HTML editor and PDF rendering for section/note lines",
-    "version": "18.0.1.0.2",
+    "version": "18.0.1.0.3",
     "category": "Sales",
     "website": "https://github.com/OCA/sale-workflow",
     "author": "Semper-Connect, Odoo Community Association (OCA)",
