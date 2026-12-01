@@ -10,7 +10,8 @@ class AccountMove(models.Model):
         ondelete="set null",
         copy=True,
     )
-    rich_note_html = fields.Html(string="Formatted note", sanitize=True, copy=True)
+    # Retained only to migrate notes from the previous document-level storage.
+    rich_note_html = fields.Html(string="Formatted note", sanitize=True, copy=False)
     source_project_ids = fields.Many2many(
         "project.project", compute="_compute_source_project_ids"
     )
@@ -36,8 +37,3 @@ class AccountMove(models.Model):
     def _compute_current_partner_id(self):
         for move in self:
             move.current_partner_id = self.env.user.partner_id
-
-    @api.onchange("source_task_id")
-    def _onchange_source_task_id(self):
-        if self.source_task_id:
-            self.rich_note_html = self.source_task_id.description or False

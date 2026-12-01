@@ -13,14 +13,5 @@
             </t>
             <span t-else="" t-field="line.name" />
         </xpath>
-        <xpath expr="//table[@id='sales_order_table']" position="after">
-            <section
-                t-if="sale_order.rich_note_html"
-                class="mt-4"
-                id="document_rich_note"
-            >
-                <div t-field="sale_order.rich_note_html" />
-            </section>
-        </xpath>
     </template>
 </odoo>

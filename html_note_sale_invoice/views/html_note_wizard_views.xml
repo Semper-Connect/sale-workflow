@@ -7,8 +7,14 @@
                 <sheet>
                     <field name="sale_order_id" invisible="1" />
                     <field name="account_move_id" invisible="1" />
+                    <field name="sale_order_line_id" invisible="1" />
+                    <field name="account_move_line_id" invisible="1" />
                     <field name="current_partner_id" invisible="1" />
                     <field name="project_ids" invisible="1" />
+                    <div class="alert alert-info" role="alert">
+                        La note sera ajoutée en fin de liste. Vous pourrez ensuite la
+                        déplacer à l'endroit voulu avec la poignée de déplacement.
+                    </div>
                     <field
                         name="source_task_id"
                         string="Tâche / note To-do source"
